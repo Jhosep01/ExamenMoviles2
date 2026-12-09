@@ -1,0 +1,271 @@
+name: Compilar ListaPods y GestorSPM
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+jobs:
+  compilar_y_capturar:
+    runs-on: macos-15
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Ubicar carpetas ListaPods y GestorSPM
+        run: |
+          BASE_DIR=$(dirname "$(find . -name 'Podfile' -maxdepth 3 | head -n 1)")
+          ROOT_DIR=$(dirname "$BASE_DIR")
+          echo "ROOT_DIR=$(cd "$ROOT_DIR" && pwd)" >> $GITHUB_ENV
+          echo "Carpeta raiz detectada: $ROOT_DIR"
+          ls -la "$ROOT_DIR"
+
+      - name: Arrancar Simulador iPhone
+        run: |
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)['devices']
+          for runtime, devs in sorted(data.items(), reverse=True):
+              if 'iOS' in runtime:
+                  for d in devs:
+                      if 'iPhone' in d['name'] and d.get('isAvailable', False):
+                          print(d['udid'])
+                          sys.exit(0)
+          ")
+          echo "SIM_UDID=$SIM_UDID" >> $GITHUB_ENV
+          echo "Simulador elegido: $SIM_UDID"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+
+      - name: 1. ListaPods - Instalar CocoaPods, compilar y capturar pantalla
+        run: |
+          cd "$ROOT_DIR/ListaPods"
+          pod install
+          xcodebuild build \
+            -workspace ListaPods.xcworkspace \
+            -scheme ListaPods \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/build_pods" \
+            CODE_SIGNING_ALLOWED=NO
+
+          mkdir -p "$RUNNER_TEMP/Capturas_ListaPods"
+          xcrun simctl install "$SIM_UDID" "$RUNNER_TEMP/build_pods/Build/Products/Debug-iphonesimulator/ListaPods.app"
+          xcrun simctl launch "$SIM_UDID" pe.edu.cibertec.ListaPods
+          sleep 10
+          xcrun simctl io "$SIM_UDID" screenshot "$RUNNER_TEMP/Capturas_ListaPods/01_ListaPods_ListaFotos.png"
+          xcrun simctl terminate "$SIM_UDID" pe.edu.cibertec.ListaPods || true
+          sleep 2
+          xcrun simctl io "$SIM_UDID" screenshot "$RUNNER_TEMP/Capturas_ListaPods/02_ListaPods_AppIcon.png"
+
+      - name: 2. GestorSPM - Compilar proyecto real con TaskPersistence y capturar Login
+        run: |
+          cd "$ROOT_DIR/GestorSPM"
+          xcodebuild build \
+            -project GestorSPM.xcodeproj \
+            -scheme GestorSPM \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/build_spm" \
+            CODE_SIGNING_ALLOWED=NO
+
+          mkdir -p "$RUNNER_TEMP/Capturas_GestorSPM"
+          xcrun simctl install "$SIM_UDID" "$RUNNER_TEMP/build_spm/Build/Products/Debug-iphonesimulator/GestorSPM.app"
+          xcrun simctl launch "$SIM_UDID" pe.edu.cibertec.GestorSPM
+          sleep 4
+          xcrun simctl io "$SIM_UDID" screenshot "$RUNNER_TEMP/Capturas_GestorSPM/01_GestorSPM_Login.png"
+          xcrun simctl terminate "$SIM_UDID" pe.edu.cibertec.GestorSPM || true
+
+      - name: 3. GestorSPM - Ejecutar flujo Login a Tareas y capturar Tareas
+        run: |
+          brew install xcodegen
+          rm -rf "$RUNNER_TEMP/GestorSPM_UI"
+          cp -R "$ROOT_DIR/GestorSPM" "$RUNNER_TEMP/GestorSPM_UI"
+          mkdir -p "$RUNNER_TEMP/GestorSPM_UI/GestorSPMUITests"
+
+          cat << 'EOF' > "$RUNNER_TEMP/GestorSPM_UI/GestorSPMUITests/CapturasUITests.swift"
+          import XCTest
+
+          final class CapturasUITests: XCTestCase {
+              override func setUpWithError() throws {
+                  continueAfterFailure = true
+              }
+
+              private func snap(_ name: String) {
+                  let att = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                  att.name = name
+                  att.lifetime = .keepAlways
+                  add(att)
+              }
+
+              func testLoginYTareas() throws {
+                  let app = XCUIApplication()
+                  app.launch()
+
+                  let txtUser = app.textFields["txtUsuario"].firstMatch
+                  if txtUser.waitForExistence(timeout: 20) {
+                      txtUser.tap()
+                      txtUser.typeText("jhosep2026")
+                  }
+
+                  let txtPass = app.secureTextFields["txtContrasena"].firstMatch
+                  if txtPass.waitForExistence(timeout: 10) {
+                      txtPass.tap()
+                      txtPass.typeText("123456")
+                  }
+
+                  if app.staticTexts["Iniciar Sesión"].exists {
+                      app.staticTexts["Iniciar Sesión"].tap()
+                  }
+                  sleep(1)
+                  snap("01_GestorSPM_Login_ConDatos")
+
+                  let btnIngresar = app.buttons["btnIngresar"].firstMatch
+                  if btnIngresar.waitForExistence(timeout: 10) {
+                      btnIngresar.tap()
+                  }
+
+                  let btnAgregar = app.navigationBars.buttons["btnAgregar"].firstMatch
+                  if btnAgregar.waitForExistence(timeout: 20) {
+                      btnAgregar.tap()
+                      let alerta1 = app.alerts["Nueva Tarea"]
+                      if alerta1.waitForExistence(timeout: 10) {
+                          let tf1 = alerta1.textFields.firstMatch
+                          tf1.tap()
+                          tf1.typeText("Configurar paquete TaskPersistence")
+                          alerta1.buttons["Guardar"].tap()
+                      }
+                      sleep(1)
+                      btnAgregar.tap()
+                      let alerta2 = app.alerts["Nueva Tarea"]
+                      if alerta2.waitForExistence(timeout: 10) {
+                          let tf2 = alerta2.textFields.firstMatch
+                          tf2.tap()
+                          tf2.typeText("Probar CRUD con Core Data")
+                          alerta2.buttons["Guardar"].tap()
+                      }
+                      sleep(2)
+                      snap("02_GestorSPM_Tareas")
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$RUNNER_TEMP/GestorSPM_UI/project.yml"
+          name: GestorSPM
+          options:
+            deploymentTarget:
+              iOS: "15.0"
+          packages:
+            TaskPersistence:
+              path: TaskPersistence
+          targets:
+            GestorSPM:
+              type: application
+              platform: iOS
+              sources:
+                - path: GestorSPM
+                  excludes:
+                    - Info.plist
+              info:
+                path: GestorSPM/Info.plist
+              dependencies:
+                - package: TaskPersistence
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: pe.edu.cibertec.GestorSPM
+                  INFOPLIST_FILE: GestorSPM/Info.plist
+                  SWIFT_VERSION: "5.0"
+                  IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+                  TARGETED_DEVICE_FAMILY: "1"
+            GestorSPMUITests:
+              type: bundle.ui-testing
+              platform: iOS
+              sources:
+                - path: GestorSPMUITests
+              dependencies:
+                - target: GestorSPM
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: pe.edu.cibertec.GestorSPMUITests
+                  GENERATE_INFOPLIST_FILE: YES
+                  TEST_TARGET_NAME: GestorSPM
+          schemes:
+            GestorSPM:
+              build:
+                targets:
+                  GestorSPM: all
+                  GestorSPMUITests: [test]
+              test:
+                targets:
+                  - GestorSPMUITests
+          EOF
+
+          cd "$RUNNER_TEMP/GestorSPM_UI"
+          rm -rf GestorSPM.xcodeproj
+          xcodegen generate --spec project.yml
+          xcodebuild test \
+            -project GestorSPM.xcodeproj \
+            -scheme GestorSPM \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO || true
+
+          mkdir -p "$RUNNER_TEMP/RawSPM"
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path "$RUNNER_TEMP/RawSPM" || true
+          python3 - << 'PYEOF'
+          import os, json, shutil
+          raw = os.environ["RUNNER_TEMP"] + "/RawSPM"
+          out = os.environ["RUNNER_TEMP"] + "/Capturas_GestorSPM"
+          manifest = os.path.join(raw, "manifest.json")
+          if os.path.exists(manifest):
+              with open(manifest, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+              for item in data:
+                  for att in item.get("attachments", []):
+                      fname = att.get("exportedFileName", "")
+                      sugg = att.get("suggestedHumanReadableName", fname)
+                      src = os.path.join(raw, fname)
+                      if os.path.exists(src) and fname.lower().endswith(".png"):
+                          clean = sugg.split("_0_")[0]
+                          if not clean.lower().endswith(".png"):
+                              clean += ".png"
+                          shutil.copy2(src, os.path.join(out, clean))
+          print("Capturas GestorSPM:", sorted(os.listdir(out)))
+          PYEOF
+
+      - name: 4. Empaquetar ZIP final con ListaPods, GestorSPM y todas las capturas
+        run: |
+          OUT="$RUNNER_TEMP/Entrega_Final"
+          rm -rf "$OUT"
+          mkdir -p "$OUT/ListaPods/Capturas" "$OUT/GestorSPM/Capturas"
+
+          # ListaPods: proyecto, xcworkspace real de pod install, Podfile, Podfile.lock y capturas (sin carpeta Pods pesada)
+          cp -R "$ROOT_DIR/ListaPods/ListaPods" "$OUT/ListaPods/"
+          cp -R "$ROOT_DIR/ListaPods/ListaPods.xcodeproj" "$OUT/ListaPods/"
+          cp -R "$ROOT_DIR/ListaPods/ListaPods.xcworkspace" "$OUT/ListaPods/"
+          cp "$ROOT_DIR/ListaPods/Podfile" "$OUT/ListaPods/"
+          [ -f "$ROOT_DIR/ListaPods/Podfile.lock" ] && cp "$ROOT_DIR/ListaPods/Podfile.lock" "$OUT/ListaPods/"
+          cp "$RUNNER_TEMP/Capturas_ListaPods/"*.png "$OUT/ListaPods/Capturas/" || true
+
+          # GestorSPM: proyecto real, paquete TaskPersistence y capturas
+          cp -R "$ROOT_DIR/GestorSPM/GestorSPM" "$OUT/GestorSPM/"
+          cp -R "$ROOT_DIR/GestorSPM/GestorSPM.xcodeproj" "$OUT/GestorSPM/"
+          cp -R "$ROOT_DIR/GestorSPM/TaskPersistence" "$OUT/GestorSPM/"
+          cp "$RUNNER_TEMP/Capturas_GestorSPM/"*.png "$OUT/GestorSPM/Capturas/" || true
+
+          (cd "$OUT" && zip -r "$GITHUB_WORKSPACE/Examen_ListaPods_GestorSPM.zip" ListaPods GestorSPM)
+          mkdir -p "$GITHUB_WORKSPACE/Todas_Las_Capturas"
+          cp "$RUNNER_TEMP/Capturas_ListaPods/"*.png "$GITHUB_WORKSPACE/Todas_Las_Capturas/" || true
+          cp "$RUNNER_TEMP/Capturas_GestorSPM/"*.png "$GITHUB_WORKSPACE/Todas_Las_Capturas/" || true
+          ls -lh "$GITHUB_WORKSPACE/Examen_ListaPods_GestorSPM.zip"
+          ls -la "$GITHUB_WORKSPACE/Todas_Las_Capturas"
+
+      - name: Subir entrega lista para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Entrega_Examen_Completa
+          path: |
+            Examen_ListaPods_GestorSPM.zip
+            Todas_Las_Capturas/*.png
