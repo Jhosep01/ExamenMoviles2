@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="GS-NAV-001">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Navigation Controller-->
+        <scene sceneID="GS-SCN-NAV">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="GS-NAV-001" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="GS-NBAR-01">
+                        <rect key="frame" x="0.0" y="59" width="393" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="GS-LOG-001" kind="relationship" relationship="rootViewController" id="GS-SEG-ROOT"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="GS-FR-NAV" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-600" y="0"/>
+        </scene>
+        <!--Login-->
+        <scene sceneID="GS-SCN-LOG">
+            <objects>
+                <viewController storyboardIdentifier="LoginViewController" id="GS-LOG-001" customClass="LoginViewController" customModule="GestorSPM" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="GS-LVIEW-01">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Iniciar Sesión" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="GS-LTIT-01">
+                                <rect key="frame" x="24" y="266" width="345" height="29"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="24"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Usuario" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="GS-TUSR-01">
+                                <rect key="frame" x="24" y="307" width="345" height="44"/>
+                                <accessibility key="accessibilityConfiguration" identifier="txtUsuario"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="GS-C-UH"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                <textInputTraits key="textInputTraits" autocorrectionType="no" autocapitalizationType="none" returnKeyType="next"/>
+                            </textField>
+                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Contraseña" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="GS-TPWD-01">
+                                <rect key="frame" x="24" y="363" width="345" height="44"/>
+                                <accessibility key="accessibilityConfiguration" identifier="txtContrasena"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="GS-C-PH"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="done" secureTextEntry="YES"/>
+                            </textField>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="GS-BING-01">
+                                <rect key="frame" x="24" y="402" width="345" height="48"/>
+                                <color key="backgroundColor" systemColor="systemBlueColor"/>
+                                <accessibility key="accessibilityConfiguration" identifier="btnIngresar"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="48" id="GS-C-BH"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="17"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" title="Ingresar">
+                                    <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </state>
+                                <connections>
+                                    <action selector="ingresarTapped:" destination="GS-LOG-001" eventType="touchUpInside" id="GS-ACT-ING"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="GS-BCER-01">
+                                <rect key="frame" x="24" y="462" width="345" height="44"/>
+                                <color key="backgroundColor" systemColor="systemRedColor"/>
+                                <accessibility key="accessibilityConfiguration" identifier="btnCerrarSesion"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="GS-C-CH"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="16"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" title="Cerrar sesión">
+                                    <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </state>
+                                <connections>
+                                    <action selector="cerrarSesionTapped:" destination="GS-LOG-001" eventType="touchUpInside" id="GS-ACT-CER"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="GS-SA-LOG"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="GS-BING-01" firstAttribute="centerX" secondItem="GS-LVIEW-01" secondAttribute="centerX" id="GS-C-BCX"/>
+                            <constraint firstItem="GS-BING-01" firstAttribute="centerY" secondItem="GS-LVIEW-01" secondAttribute="centerY" id="GS-C-BCY"/>
+                            <constraint firstItem="GS-BING-01" firstAttribute="leading" secondItem="GS-SA-LOG" secondAttribute="leading" constant="24" id="GS-C-BL"/>
+                            <constraint firstItem="GS-SA-LOG" firstAttribute="trailing" secondItem="GS-BING-01" secondAttribute="trailing" constant="24" id="GS-C-BT"/>
+
+                            <constraint firstItem="GS-BING-01" firstAttribute="top" secondItem="GS-TPWD-01" secondAttribute="bottom" constant="12" id="GS-C-PB"/>
+                            <constraint firstItem="GS-TPWD-01" firstAttribute="leading" secondItem="GS-SA-LOG" secondAttribute="leading" constant="24" id="GS-C-PL"/>
+                            <constraint firstItem="GS-SA-LOG" firstAttribute="trailing" secondItem="GS-TPWD-01" secondAttribute="trailing" constant="24" id="GS-C-PT"/>
+
+                            <constraint firstItem="GS-TPWD-01" firstAttribute="top" secondItem="GS-TUSR-01" secondAttribute="bottom" constant="12" id="GS-C-UB"/>
+                            <constraint firstItem="GS-TUSR-01" firstAttribute="leading" secondItem="GS-SA-LOG" secondAttribute="leading" constant="24" id="GS-C-UL"/>
+                            <constraint firstItem="GS-SA-LOG" firstAttribute="trailing" secondItem="GS-TUSR-01" secondAttribute="trailing" constant="24" id="GS-C-UT"/>
+
+                            <constraint firstItem="GS-TUSR-01" firstAttribute="top" secondItem="GS-LTIT-01" secondAttribute="bottom" constant="12" id="GS-C-TB"/>
+                            <constraint firstItem="GS-LTIT-01" firstAttribute="leading" secondItem="GS-SA-LOG" secondAttribute="leading" constant="24" id="GS-C-TL"/>
+                            <constraint firstItem="GS-SA-LOG" firstAttribute="trailing" secondItem="GS-LTIT-01" secondAttribute="trailing" constant="24" id="GS-C-TT"/>
+
+                            <constraint firstItem="GS-BCER-01" firstAttribute="top" secondItem="GS-BING-01" secondAttribute="bottom" constant="12" id="GS-C-CT"/>
+                            <constraint firstItem="GS-BCER-01" firstAttribute="leading" secondItem="GS-SA-LOG" secondAttribute="leading" constant="24" id="GS-C-CL"/>
+                            <constraint firstItem="GS-SA-LOG" firstAttribute="trailing" secondItem="GS-BCER-01" secondAttribute="trailing" constant="24" id="GS-C-CTR"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Login" id="GS-NI-LOG"/>
+                    <connections>
+                        <outlet property="cerrarSesionButton" destination="GS-BCER-01" id="GS-OUT-CER"/>
+                        <outlet property="contrasenaTextField" destination="GS-TPWD-01" id="GS-OUT-PWD"/>
+                        <outlet property="ingresarButton" destination="GS-BING-01" id="GS-OUT-ING"/>
+                        <outlet property="usuarioTextField" destination="GS-TUSR-01" id="GS-OUT-USR"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="GS-FR-LOG" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="200" y="0"/>
+        </scene>
+        <!--Tareas-->
+        <scene sceneID="GS-SCN-TAR">
+            <objects>
+                <viewController storyboardIdentifier="TareasViewController" id="GS-TAR-001" customClass="ViewController" customModule="GestorSPM" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="GS-TVIEW-01">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="GS-TBL-01">
+                                <rect key="frame" x="0.0" y="103" width="393" height="715"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <prototypes>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="TaskCell" textLabel="GS-CELL-LBL" style="IBUITableViewCellStyleDefault" id="GS-CELL-01">
+                                        <rect key="frame" x="0.0" y="50" width="393" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="GS-CELL-01" id="GS-CV-01">
+                                            <rect key="frame" x="0.0" y="0.0" width="393" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Tarea" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="GS-CELL-LBL">
+                                                    <rect key="frame" x="20" y="0.0" width="353" height="44"/>
+                                                    <autoresizingMask key="autoresizingMask"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+                                </prototypes>
+                            </tableView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="GS-SA-TAR"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="GS-TBL-01" firstAttribute="top" secondItem="GS-SA-TAR" secondAttribute="top" id="GS-C-TBT"/>
+                            <constraint firstItem="GS-SA-TAR" firstAttribute="bottom" secondItem="GS-TBL-01" secondAttribute="bottom" id="GS-C-TBB"/>
+                            <constraint firstItem="GS-TBL-01" firstAttribute="leading" secondItem="GS-SA-TAR" secondAttribute="leading" id="GS-C-TBL"/>
+                            <constraint firstItem="GS-SA-TAR" firstAttribute="trailing" secondItem="GS-TBL-01" secondAttribute="trailing" id="GS-C-TBR"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Tareas" id="GS-NI-TAR">
+                        <barButtonItem key="rightBarButtonItem" systemItem="add" id="GS-BAR-ADD">
+                            <accessibility key="accessibilityConfiguration" identifier="btnAgregar"/>
+                            <connections>
+                                <action selector="agregar:" destination="GS-TAR-001" id="GS-ACT-ADD"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <outlet property="tableView" destination="GS-TBL-01" id="GS-OUT-TBL"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="GS-FR-TAR" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1000" y="0"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemBlueColor">
+            <color red="0.0" green="0.47843137250000001" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.23137254900000001" blue="0.18823529410000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>
